@@ -1,0 +1,4 @@
+# Build / simulation artifacts
+*.out
+*.vcd
+output.txt
