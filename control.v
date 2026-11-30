@@ -212,7 +212,7 @@ endmodule
 );           
 
   // Code goes here 
-always @(*) begin
+always @(*) begin //needs changes for branches
   if((idex_rd != 0) && (idex_memread == 1)
         && ((ifid_rs1 == idex_rd) || (ifid_rs2 == idex_rd)))begin
             write_pc = 0; //freezing the pc
