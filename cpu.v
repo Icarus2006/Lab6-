@@ -311,9 +311,9 @@ ALU #(.N(N)) cpu_alu (
 //
 // Code goes here 
 //assign 
-  always @(EXMEM_Zero == 1'b1)begin
-  EXMEM_BranchALUOut = IDEX_PC + IDEX_immediate;
-  end
+ 
+  assign EXMEM_BranchALUOut = IDEX_PC + IDEX_immediate;
+  
 // Forwarding/Bypass module
 //
 Control_Bypass_EX control_bypass (
