@@ -41,7 +41,7 @@ module cpu_tb();
     // Load instruction memory
     // ------------------------------------------------------------
     initial begin
-        $readmemh("program_v1.hex", cpu0.cpu_IMem.data);
+        $readmemh("program.hex", cpu0.cpu_IMem.data);
     end
 
 
