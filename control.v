@@ -154,14 +154,14 @@ always @(*) begin
           end
         end
          `UJ_format:begin //jump
-          RegWrite = 1'b0;
+          RegWrite = 1'b1;
           ALUSrc = 1'b0;
           MemRead = 1'b0;
           MemWrite = 1'b0;
           MemToReg = 1'b0;
           BranchEQ = 1'b0;
           BranchNEQ = 1'b0;
-          Jump = 1'b0'
+          Jump = 1'b1;
           ALUControl = `ALU_NOP;       
          end
         default: begin      
@@ -247,12 +247,10 @@ always @(*) begin //needs changes for branches
         && ((ifid_rs1 == idex_rd) || (ifid_rs2 == idex_rd)))begin
             write_pc = 0; //freezing the pc
             write_ifid = 0; //and the ifid pipe
-            enable_bubble = 1;
         end 
         else begin
             write_pc = 1; //base (not a dependency)
             write_ifid = 1;
-            enable_bubble = 0;
         end
 end
       

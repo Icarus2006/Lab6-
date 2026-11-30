@@ -114,7 +114,6 @@ wire [6:0] opcode = instr[6:0];
 wire [2:0] funct3 = instr[14:12];
 
 // Code goes here 
-wire [6:0] opcode = instr[6:0];
 
 always @(*)begin
     case (opcode)

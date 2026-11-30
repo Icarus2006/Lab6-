@@ -197,8 +197,7 @@ Control control_unit(
 // Hazard detection unit used to generate LW stalls
 //
 Control_Stall_Flush control_stall_flush  (
-      // Code goes here
-      .enable_bubble(enable_bubble),  
+      // Code goes here 
       .write_ifid(write_ifid),
       .write_pc(write_pc),
       .ifid_rs1(rs1),
@@ -311,7 +310,7 @@ ALU #(.N(N)) cpu_alu (
 // Compute new Branch/Jump Adress
 //
 // Code goes here 
-assign 
+//assign 
   
 // Forwarding/Bypass module
 //
