@@ -123,6 +123,7 @@ always @(*)begin
         `I_format_Jalr  : immediate = $signed(instr[31:20]); //-I-Format
         `S_format: immediate = $signed({instr[31:25],  instr[11:7]});  //-S-Format
         `SB_format  : immediate = $signed({instr[31], instr[7], instr[30:25], instr[11:8], 1'b0}); //-SB-Format
+        `UJ_format : immediate = $signed({instr[31], instr[30:21], instr[20], instr[19:12],1'b0}); //UJ-format
         default: immediate = 1'b0;
     endcase
 end
