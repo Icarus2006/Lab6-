@@ -40,20 +40,20 @@ wire [31:0] instr;
     if(reset == 1'b0)begin
       PC <= 32'h00000000;
     end   
-    /*else if(write_pc == 1'b1) begin 
-      PCPlus4 <= PC + 4;
-    end*/
-  end
- // MUX for selection of next PC
+    else if(write_pc == 1'b1) begin 
+        PC <= PC_new;
+      end
+    end
+// MUX for selection of next PC
  // 
-  // Code goes here 
-  assign PC_new = (PCSrc == 1'b0) ? EXMEM_BranchALUOut : PCPlus4;
-
- // Adder for PC+4
- //
+ // Code goes here 
+// Adder for PC+4
+//
 // Code goes here 
-  assign PCPlus4 = (clock == 1'b1 && write_pc == 1'b1) ? PC + 4:
-  PC;
+  assign PC_new = (PCSrc == 1'b1) ? EXMEM_BranchALUOut : PCPlus4;
+
+  assign PCPlus4 = PC + 4;
+
 
   
   // Instruction Memory
