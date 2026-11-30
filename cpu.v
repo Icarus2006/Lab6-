@@ -234,6 +234,7 @@ Control_Stall_Flush control_stall_flush  (
     else 
       begin
         // Code goes here
+        IDEX_PC = IFID_PC;
         IDEX_rdA <= rdA;    
         IDEX_rdB <= rdB;
         IDEX_immediate <= immediate;
@@ -310,6 +311,7 @@ ALU #(.N(N)) cpu_alu (
 // Compute new Branch/Jump Adress
 //
 // Code goes here 
+assign 
   
 // Forwarding/Bypass module
 //
@@ -349,6 +351,7 @@ Control_Bypass_EX control_bypass (
     else 
       begin
       // Code goes here
+      EXMEM_PC <= IDEX_PC;
       EXMEM_ALUOut <= ALUOut;    
       EXMEM_rd <= IDEX_rd;
       EXMEM_MemWriteData <= bypassOutB;
