@@ -40,20 +40,22 @@ wire [31:0] instr;
     if(reset == 1'b0)begin
       PC <= 32'h00000000;
     end   
-    else if(write_pc == 1'b1) begin 
-      PC <= PC + 4;
-    end
-
+    /*else if(write_pc == 1'b1) begin 
+      PCPlus4 <= PC + 4;
+    end*/
+  end
  // MUX for selection of next PC
  // 
   // Code goes here 
-
+  assign PC_new = (PCSrc == 1'b0) ? EXMEM_BranchALUOut : PCPlus4;
 
  // Adder for PC+4
  //
 // Code goes here 
+  assign PCPlus4 = (clock == 1'b1 && write_pc == 1'b1) ? PC + 4:
+  PC;
 
-  end
+  
   // Instruction Memory
   //
   // Assumption:
@@ -186,7 +188,7 @@ Control control_unit(
     .MemToReg(MemToReg),
     .BranchEQ(BranchEQ),
     .BranchNEQ(BranchNEQ),
-    .Jump(),
+    .Jump(Jump),
     .ALUSrc(ALUSrc),
     .ALUControl(ALUControl),  
     .opcode(opcode), 
@@ -311,7 +313,9 @@ ALU #(.N(N)) cpu_alu (
 //
 // Code goes here 
 //assign 
-  
+  always @(EXMEM_Zero == 1'b1)begin
+  EXMEM_BranchALUOut = IDEX_PC + IDEX_immediate;
+  end
 // Forwarding/Bypass module
 //
 Control_Bypass_EX control_bypass (
