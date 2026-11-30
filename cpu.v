@@ -34,10 +34,15 @@ wire [31:0] instr;
 
 //  Program Counter
 //
-
  // Code goes here 
-
-
+  always @(posedge clock or negedge reset)//should change for branches 
+  begin 
+    if(reset == 1'b0)begin
+      PC <= 32'h00000000;
+    end   
+    else if(write_pc == 1'b1) begin 
+      PC <= PC + 4;
+    end
 
  // MUX for selection of next PC
  // 
@@ -48,6 +53,7 @@ wire [31:0] instr;
  //
 // Code goes here 
 
+  end
   // Instruction Memory
   //
   // Assumption:
@@ -55,7 +61,13 @@ wire [31:0] instr;
   // to select one of 1024 32-bit words.
   // 
     Memory cpu_IMem (
-        // Code goes here 
+      // Code goes here
+      .clock(clock),
+      .ren(1'b1),
+      .wen(1'b0),
+      .addr(PC),
+      .din(32'bx),
+      .dout(instr)  
     );
 
   
@@ -142,27 +154,57 @@ wire write_pc;
 //   Register[rd] = wRegData, if RegWrite = 1
 // 
   RegFile #(.N(N)) cpu_regs (
-       // Code goes here 
+      // Code goes here
+      .rdA(rdA),
+      .rdB(rdB), 
+      .wen(MEMWB_RegWrite), 
+      .wd(MEMWB_wRegData), 
+      .wa(MEMWB_rd), 
+      .clock(clock), 
+      .reset(reset), 
+      .raA(rs1), 
+      .raB(rs2) 
     );
 
 
 // Imemdiate Generator 
 //
     ImmediateGenerator #(.N(N)) cpu_immed_gen (
-    // Code goes here 
+    // Code goes here
+    .instr(IFID_instr),
+    .immediate(immediate) 
 );
 
 
 // Main Control Unit 
 //
 Control control_unit(
-      // Code goes here 
+    // Code goes here
+    .RegWrite(RegWrite),  
+    .MemRead(MemRead),
+    .MemWrite(MemWrite),
+    .MemToReg(MemToReg),
+    .BranchEQ(BranchEQ),
+    .BranchNEQ(BranchNEQ),
+    .Jump(),
+    .ALUSrc(ALUSrc),
+    .ALUControl(ALUControl),  
+    .opcode(opcode), 
+    .funct3(funct3),    
+    .funct7(funct7) 
 );
 
 // Hazard detection unit used to generate LW stalls
 //
 Control_Stall_Flush control_stall_flush  (
-        // Code goes here 
+      // Code goes here
+      .enable_bubble(enable_bubble),  
+      .write_ifid(write_ifid),
+      .write_pc(write_pc),
+      .ifid_rs1(rs1),
+      .ifid_rs2(rs2),
+      .idex_rd(IDEX_rd),
+      .idex_memread(IDEX_MemRead) 
   );
                   
 
@@ -191,7 +233,21 @@ Control_Stall_Flush control_stall_flush  (
     end 
     else 
       begin
-        // Code goes here 
+        // Code goes here
+        IDEX_rdA <= rdA;    
+        IDEX_rdB <= rdB;
+        IDEX_immediate <= immediate;
+        IDEX_rs1 <= rs1;
+        IDEX_rs2 <= rs2;
+        IDEX_rd <= rd;
+        IDEX_ALUControl <= ALUControl;
+        IDEX_ALUSrc <= ALUSrc;
+        IDEX_BranchEQ <= BranchEQ;
+        IDEX_BranchNEQ <= BranchNEQ;
+        IDEX_MemRead <= MemRead;
+        IDEX_MemWrite <= MemWrite;
+        IDEX_MemToReg <= MemToReg;                  
+        IDEX_RegWrite <= RegWrite; 
     end
   end
 
@@ -228,8 +284,17 @@ wire [31:0] BranchALUOut;
 
 // MUXES at ALU inputs
 //             
-// Code goes here 
+// Code goes here
+assign ALUInA = (bypassA == 0) ? IDEX_rdA:
+  (bypassA == 1) ? EXMEM_ALUOut:
+  MEMWB_wRegData;
 
+assign bypassOutB = (bypassB == 0) ? IDEX_rdB:
+  (bypassB == 1) ? EXMEM_ALUOut:
+  MEMWB_wRegData;
+
+assign ALUInB = (IDEX_ALUSrc == 1'b1) ? IDEX_immediate:
+  bypassOutB;
 
 // ALU
 //
@@ -249,7 +314,15 @@ ALU #(.N(N)) cpu_alu (
 // Forwarding/Bypass module
 //
 Control_Bypass_EX control_bypass (
-   // Code goes here 
+   // Code goes here
+  .bypassA(bypassA),
+  .bypassB(bypassB),
+  .idex_rs1(IDEX_rs1),
+  .idex_rs2(IDEX_rs2),
+  .exmem_rd(EXMEM_rd),
+  .memwb_rd(MEMWB_rd),
+  .exmem_regwrite(EXMEM_RegWrite),
+  .memwb_regwrite(MEMWB_RegWrite) 
 );
 
 
@@ -275,7 +348,17 @@ Control_Bypass_EX control_bypass (
       end 
     else 
       begin
-       // Code goes here 
+      // Code goes here
+      EXMEM_ALUOut <= ALUOut;    
+      EXMEM_rd <= IDEX_rd;
+      EXMEM_MemWriteData <= bypassOutB;
+      EXMEM_Zero <= Zero;
+      EXMEM_BranchEQ <= IDEX_BranchEQ;
+      EXMEM_BranchNEQ <= IDEX_BranchNEQ;
+      EXMEM_MemRead <= IDEX_MemRead;
+      EXMEM_MemWrite <= IDEX_MemWrite;
+      EXMEM_MemToReg <= IDEX_MemToReg;                  
+      EXMEM_RegWrite <= IDEX_RegWrite; 
       end
   end
   
@@ -307,7 +390,13 @@ wire [31:0] MEMWB_wRegData;
 // to select one of 1024 32-bit words.
 // 
   Memory cpu_DMem (
-        // Code goes here 
+    // Code goes here 
+    .clock(clock),
+    .ren(EXMEM_MemRead),
+    .wen(EXMEM_MemWrite),
+    .dout(DMemOut),
+    .din(EXMEM_MemWriteData),
+    .addr(EXMEM_ALUOut) 
     );
 
 
@@ -327,7 +416,12 @@ wire [31:0] MEMWB_wRegData;
       end 
     else 
       begin
-      // Code goes here 
+      // Code goes here
+      MEMWB_DMemOut <= DMemOut;    
+      MEMWB_ALUOut <= EXMEM_ALUOut;
+      MEMWB_rd <= EXMEM_rd;
+      MEMWB_MemToReg <= EXMEM_MemToReg;                  
+      MEMWB_RegWrite <= EXMEM_RegWrite; 
       end
   end
 
@@ -338,8 +432,9 @@ wire [31:0] MEMWB_wRegData;
 
  // MUX of WB stage
  //
-
 // Code goes here 
+assign MEMWB_wRegData = (MEMWB_MemToReg == 1) ?
+  MEMWB_DMemOut: MEMWB_ALUOut;
 
 
 endmodule
