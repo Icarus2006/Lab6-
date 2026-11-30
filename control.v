@@ -19,6 +19,136 @@ module Control (
 );
 
 // Code goes here 
+always @(*) begin
+
+    case (opcode)
+`R_format: begin
+        
+            ALUSrc = 1'b0;
+            MemRead = 1'b0;
+            MemWrite = 1'b0;
+            BranchEQ = 1'b0;
+            BranchNEQ = 1'b0;
+            MemToReg = 1'b0;
+            Jump = 1'b0;
+            if({funct7,funct3} == 10'b0000000_111)begin
+                ALUControl = `ALU_AND;
+                RegWrite = 1'b1;
+            end
+            else if({funct7,funct3} == 10'b0000000_110)begin
+                ALUControl = `ALU_OR;
+                RegWrite = 1'b1;
+            end
+            else if({funct7,funct3} == 10'b0000000_000)begin
+                ALUControl = `ALU_ADD;
+                RegWrite = 1'b1;
+            end
+            else if({funct7,funct3} == 10'b0100000_000)begin
+                ALUControl = `ALU_SUB;
+                RegWrite = 1'b1;
+            end
+            else if({funct7,funct3} == 10'b0000000_010)begin
+                ALUControl = `ALU_SLT;
+                RegWrite = 1'b1;
+            end
+            else if({funct7,funct3} == 10'b0000000_100)begin
+                ALUControl = `ALU_XOR;
+                RegWrite = 1'b1;
+            end
+            else if({funct7,funct3} == 10'b0000000_001) begin//sll
+                ALUControl = `ALU_ShLeftLog;
+                RegWrite = 1'b1;
+            end
+            else if({funct7,funct3} == 10'b0000000_101)begin//srl
+                ALUControl = `ALU_ShRightLog;
+                RegWrite = 1'b1;
+            end
+            else if({funct7,funct3} == 10'b0100000_101)begin //sra
+                ALUControl = `ALU_ShRightAr;
+                RegWrite = 1'b1;
+            end
+            else begin
+                ALUControl = `ALU_NOP;
+                RegWrite = 1'b0;
+            end
+        end
+        `I_format_ALU: begin
+            RegWrite = 1'b1;
+            ALUSrc = 1'b1;
+            MemRead = 1'b0;
+            MemWrite = 1'b0;
+            BranchEQ = 1'b0;
+            BranchNEQ = 1'b0;
+            MemToReg = 1'b0;
+            Jump = 1'b0;
+
+            if(funct3 == 3'b000)begin//addi
+                ALUControl = `ALU_ADD;
+            end
+            else if({funct7,funct3} == 10'b0000000_001)begin//slli
+                ALUControl = `ALU_ShLeftLog;
+            end
+            else if({funct7,funct3} == 10'b0000000_101)begin//srli
+                ALUControl = `ALU_ShRightLog;
+            end
+            else if({funct7,funct3} == 10'b0100000_101)begin //srai
+                ALUControl = `ALU_ShRightAr;
+            end
+            else begin
+                ALUControl = `ALU_NOP;
+                RegWrite = 1'b0;
+            end
+        end
+        `I_format_Loads: begin
+            RegWrite = 1'b1;
+            ALUSrc = 1'b1;
+            MemRead = 1'b1;
+            MemWrite = 1'b0;
+            MemToReg = 1'b1;
+            BranchEQ = 1'b0;
+            BranchNEQ = 1'b0;
+            Jump = 1'b0;
+            if(funct3 == 3'b010)begin
+                ALUControl = `ALU_ADD;
+            end
+            else begin
+                ALUControl = `ALU_NOP;
+                RegWrite = 1'b0;
+                MemRead = 1'b0;  
+            end
+        end
+        `S_format: begin
+            RegWrite = 1'b0;
+            ALUSrc = 1'b1;
+            MemRead = 1'b0;
+            MemWrite = 1'b1;
+            MemToReg = 1'b0;
+            BranchEQ = 1'b0;
+            BranchNEQ = 1'b0;
+            Jump =1'b0;
+            if(funct3 == 3'b010)begin
+                ALUControl = `ALU_ADD;
+            end
+            else begin
+                ALUControl = `ALU_NOP;
+                MemWrite = 1'b0; 
+            end
+        end
+        default: begin      
+            RegWrite = 1'b0; 
+            MemRead = 1'b0;
+            MemWrite = 1'b0;
+            MemToReg = 1'b0;
+            BranchEQ = 1'b0;
+            BranchNEQ = 1'b0;
+            Jump =1'b0;
+            ALUSrc = 1'b0;
+            ALUControl = `ALU_NOP;
+        end
+ 
+    endcase
+end
+
 
 endmodule
 
@@ -35,9 +165,30 @@ endmodule
 );
 
 // Code goes here 
+always @(*) begin
+        if((idex_rs1 == exmem_rd) && (exmem_regwrite == 1) && (exmem_rd != 0))begin
+            bypassA = 2'b01;
+        end
+        else if((idex_rs1 == memwb_rd) && (memwb_regwrite == 1) && (memwb_rd != 0))begin
+            bypassA = 2'b10;
+        end
+        else begin 
+            bypassA = 2'b00;
+        end
 
-endmodule              
-                       
+        if((idex_rs2 == exmem_rd) && (exmem_regwrite == 1) && (exmem_rd != 0))begin
+            bypassB = 2'b01;
+        end
+        else if((idex_rs2 == memwb_rd) && (memwb_regwrite == 1) && (memwb_rd != 0))begin
+            bypassB = 2'b10;
+        end
+        else begin
+            bypassB = 2'b00;
+        end   
+    end
+endmodule                   
+
+                                 
 
 /**************** Produce Stalls and Flushes in the pipeline  *********
 * These include the following stalls/flushes:
@@ -61,6 +212,19 @@ endmodule
 );           
 
   // Code goes here 
+always @(*) begin
+  if((idex_rd != 0) && (idex_memread == 1)
+        && ((ifid_rs1 == idex_rd) || (ifid_rs2 == idex_rd)))begin
+            write_pc = 0; //freezing the pc
+            write_ifid = 0; //and the ifid pipe
+            enable_bubble = 1;
+        end 
+        else begin
+            write_pc = 1; //base (not a dependency)
+            write_ifid = 1;
+            enable_bubble = 0;
+        end
+end
       
 endmodule             
 
