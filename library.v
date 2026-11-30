@@ -51,8 +51,8 @@ module RegFile #(parameter N = 32) (
     integer i;
     reg [31:0] data [N-1:0];
 
-    assign rdA = data[raA]; /*giving the value of an address*/
-    assign rdB = data[raB];
+    assign rdA = ((wen == 1'b1) && (raA == wa) && (wa != 0)) ? wd :data[raA]; /*giving the value of an address*/
+    assign rdB = ((wen == 1'b1) && (raB == wa) && (wa != 0)) ? wd :data[raB];
 
     always @(posedge clock or negedge reset)begin 
         if(reset == 1'b0)begin

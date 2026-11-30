@@ -51,6 +51,7 @@ wire [31:0] instr;
 //
 // Code goes here 
 assign PCPlus4 = PC + 4;
+
 assign PC_new = (PCSrc == 1'b1) ? EXMEM_BranchALUOut : PCPlus4;
 
   
@@ -203,7 +204,13 @@ Control_Stall_Flush control_stall_flush  (
       .ifid_rs1(rs1),
       .ifid_rs2(rs2),
       .idex_rd(IDEX_rd),
-      .idex_memread(IDEX_MemRead) 
+      .idex_memread(IDEX_MemRead),
+      .bubble_ifid(bubble_ifid), 
+      .bubble_idex(bubble_idex),
+      .bubble_exmem(bubble_exmem),
+      .bubble_memwb(bubble_memwb),
+      .PCSrc(PCSrc),
+      .Jump(EXMEM_Jump)
   );
                   
 
@@ -233,7 +240,7 @@ Control_Stall_Flush control_stall_flush  (
     else 
       begin
         // Code goes here
-        IDEX_PC = IFID_PC;
+        IDEX_PC <= IFID_PC;
         IDEX_rdA <= rdA;    
         IDEX_rdB <= rdB;
         IDEX_immediate <= immediate;
@@ -244,6 +251,7 @@ Control_Stall_Flush control_stall_flush  (
         IDEX_ALUSrc <= ALUSrc;
         IDEX_BranchEQ <= BranchEQ;
         IDEX_BranchNEQ <= BranchNEQ;
+        IDEX_Jump <= Jump;
         IDEX_MemRead <= MemRead;
         IDEX_MemWrite <= MemWrite;
         IDEX_MemToReg <= MemToReg;                  
@@ -311,9 +319,7 @@ ALU #(.N(N)) cpu_alu (
 //
 // Code goes here 
 //assign 
- 
-  assign EXMEM_BranchALUOut = IDEX_PC + IDEX_immediate;
-  
+ assign BranchALUOut = IDEX_PC + IDEX_immediate;
 // Forwarding/Bypass module
 //
 Control_Bypass_EX control_bypass (
@@ -359,10 +365,12 @@ Control_Bypass_EX control_bypass (
       EXMEM_Zero <= Zero;
       EXMEM_BranchEQ <= IDEX_BranchEQ;
       EXMEM_BranchNEQ <= IDEX_BranchNEQ;
+      EXMEM_Jump <= IDEX_Jump;
       EXMEM_MemRead <= IDEX_MemRead;
       EXMEM_MemWrite <= IDEX_MemWrite;
       EXMEM_MemToReg <= IDEX_MemToReg;                  
       EXMEM_RegWrite <= IDEX_RegWrite; 
+      EXMEM_BranchALUOut <= BranchALUOut;
       end
   end
   
@@ -386,7 +394,8 @@ wire [31:0] MEMWB_wRegData;
 
 // Check for taken branch
 // Code goes here 
-
+assign PCSrc = ((EXMEM_Jump == 1'b1 || (EXMEM_Zero == 1'b1
+     && EXMEM_BranchEQ == 1'b1) || (EXMEM_BranchNEQ == 1'b1 && EXMEM_Zero == 1'b0))) ? 1'b1 : 1'b0;
 // Data Memory
 //
 // Assumption:
@@ -421,6 +430,8 @@ wire [31:0] MEMWB_wRegData;
     else 
       begin
       // Code goes here
+      MEMWB_Jump <= EXMEM_Jump;
+      MEMWB_PC <= EXMEM_PC;
       MEMWB_DMemOut <= DMemOut;    
       MEMWB_ALUOut <= EXMEM_ALUOut;
       MEMWB_rd <= EXMEM_rd;
@@ -437,8 +448,8 @@ wire [31:0] MEMWB_wRegData;
  // MUX of WB stage
  //
 // Code goes here 
-assign MEMWB_wRegData = (MEMWB_MemToReg == 1) ?
+assign MEMWB_wRegData = (MEMWB_Jump == 1'b1)? MEMWB_PC +4:
+(MEMWB_MemToReg == 1) ?
   MEMWB_DMemOut: MEMWB_ALUOut;
-
 
 endmodule

@@ -243,25 +243,30 @@ endmodule
 
   // Code goes here 
 always @(*) begin //needs changes for branches
-  if((idex_rd != 0) && (idex_memread == 1)
+  if (PCSrc == 1'b1)begin
+          write_pc = 1'b1;
+          write_ifid = 1'b0;
+          bubble_ifid = 1'b1;
+          bubble_idex = 1'b1;
+          bubble_exmem = 1'b1;
+          bubble_memwb = 1'b0;
+        end        
+        else if((idex_rd != 0) && (idex_memread == 1)
         && ((ifid_rs1 == idex_rd) || (ifid_rs2 == idex_rd)))begin
             write_pc = 1'b0; //freezing the pc
             write_ifid = 1'b0; //and the ifid pipe
+            bubble_ifid = 1'b0;
             bubble_idex = 1'b1;
-        end 
-        else if(jump)begin
-          write_pc = 1'b0;
-          write_ifid = 1'b0;
-          bubble_ifid = 1'b0;
-          bubble_idex = 1'b0;
-          bubble_exmem = 1'b0;
-        end        
+            bubble_exmem = 1'b0;
+            bubble_memwb = 1'b0;
+        end
         else begin
             write_pc = 1'b1; //base (not a dependency)
             write_ifid = 1'b1;
-            bubble_ifid 1'b0;
+            bubble_ifid = 1'b0;
             bubble_idex = 1'b0;
             bubble_exmem = 1'b0;
+            bubble_memwb = 1'b0;
         end
 end
       
