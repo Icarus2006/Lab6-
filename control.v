@@ -134,6 +134,36 @@ always @(*) begin
                 MemWrite = 1'b0; 
             end
         end
+        `SB_format:begin
+          RegWrite = 1'b0;
+          ALUSrc = 1'b0;
+          MemRead = 1'b0;
+          MemWrite = 1'b0;
+          MemToReg = 1'bx; //den me noiazei den grafw apotelesma
+          if(funct3 == 000)begin //bew
+          BranchEQ = 1'b1;
+          BranchNEQ = 1'b0;
+          Jump = 1'b0;
+          ALUControl = `ALU_SUB;
+          end
+          if(funct3 == 001)begin //bne
+          BranchEQ = 1'b0;
+          BranchNEQ = 1'b1;
+          Jump = 1'b0;
+          ALUControl = `ALU_SUB;
+          end
+        end
+         `UJ_format:begin //jump
+          RegWrite = 1'b0;
+          ALUSrc = 1'b0;
+          MemRead = 1'b0;
+          MemWrite = 1'b0;
+          MemToReg = 1'b0;
+          BranchEQ = 1'b0;
+          BranchNEQ = 1'b0;
+          Jump = 1'b0'
+          ALUControl = `ALU_NOP;       
+         end
         default: begin      
             RegWrite = 1'b0; 
             MemRead = 1'b0;
