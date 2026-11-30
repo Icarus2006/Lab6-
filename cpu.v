@@ -50,10 +50,8 @@ wire [31:0] instr;
 // Adder for PC+4
 //
 // Code goes here 
-  assign PC_new = (PCSrc == 1'b1) ? EXMEM_BranchALUOut : PCPlus4;
-
-  assign PCPlus4 = PC + 4;
-
+assign PCPlus4 = PC + 4;
+assign PC_new = (PCSrc == 1'b1) ? EXMEM_BranchALUOut : PCPlus4;
 
   
   // Instruction Memory
