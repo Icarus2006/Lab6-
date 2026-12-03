@@ -35,7 +35,7 @@ wire [31:0] instr;
 //  Program Counter
 //
  // Code goes here 
-  always @(posedge clock or negedge reset)//should change for branches 
+  always @(posedge clock or negedge reset)
   begin 
     if(reset == 1'b0)begin
       PC <= 32'h00000000;

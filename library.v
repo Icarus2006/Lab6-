@@ -33,7 +33,6 @@ module ALU #(parameter N = 32) (
 endmodule
 
 /********************  Register File module *********************/
-// Writes happen on the negedge of clock.
 
 module RegFile #(parameter N = 32) (
     input         clock,
@@ -92,8 +91,8 @@ module Memory (
 
 assign  dout =  (ren == 1'b1) && (wen == 1'b0) ? data[word_addr] : 32'bx ; //read memory
 
-always @(negedge clock)begin //to check if i have to change to posedge from negedge
-    if(ren == 1'b0 && wen == 1'b1)begin //write memory
+always @(negedge clock)begin
+    if(ren == 1'b0 && wen == 1'b1)begin 
 
         data[word_addr] <= din; 
     end

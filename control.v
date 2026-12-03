@@ -140,13 +140,13 @@ always @(*) begin
           MemRead = 1'b0;
           MemWrite = 1'b0;
           MemToReg = 1'bx; //den me noiazei den grafw apotelesma
-          if(funct3 == 000)begin //bew
+          if(funct3 == 3'b000)begin //beq
             BranchEQ = 1'b1;
             BranchNEQ = 1'b0;
             Jump = 1'b0;
             ALUControl = `ALU_SUB;
           end
-          if(funct3 == 001)begin //bne
+          else if(funct3 == 3'b001)begin //bne
             BranchEQ = 1'b0;
             BranchNEQ = 1'b1;
             Jump = 1'b0;
@@ -242,7 +242,7 @@ endmodule
 );           
 
   // Code goes here 
-always @(*) begin //needs changes for branches
+always @(*) begin
   if (PCSrc == 1'b1)begin
           write_pc = 1'b1;
           write_ifid = 1'b0;
