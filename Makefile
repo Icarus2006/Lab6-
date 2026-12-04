@@ -1,6 +1,6 @@
 CC = iverilog
 FLAGS = -Wall -Winfloop
-EXE = lab5.out
+EXE = 5stagesPipeline.out
 SRCS = control.v library.v cpu.v testbench.v
 
 run:
