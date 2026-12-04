@@ -110,6 +110,7 @@ reg        IDEX_MemRead;
 reg        IDEX_MemWrite;
 reg        IDEX_MemToReg;
 reg        IDEX_RegWrite;
+reg        IDEX_BranchLt;
 
 // Wires
 
@@ -192,7 +193,8 @@ Control control_unit(
     .ALUControl(ALUControl),  
     .opcode(opcode), 
     .funct3(funct3),    
-    .funct7(funct7) 
+    .funct7(funct7),
+    .BranchLt(BranchLt) 
 );
 
 // Hazard detection unit used to generate LW stalls
@@ -230,6 +232,7 @@ Control_Stall_Flush control_stall_flush  (
          IDEX_ALUSrc <= 1'b0;
          IDEX_BranchEQ <= 1'b0;
          IDEX_BranchNEQ <= 1'b0;
+         IDEX_BranchLt <= 1'b0;
          IDEX_Jump <= 1'b0;
          IDEX_PC <= 32'b0;
          IDEX_MemRead <= 1'b0;
@@ -251,6 +254,7 @@ Control_Stall_Flush control_stall_flush  (
         IDEX_ALUSrc <= ALUSrc;
         IDEX_BranchEQ <= BranchEQ;
         IDEX_BranchNEQ <= BranchNEQ;
+        IDEX_BranchLt <= BranchLt;
         IDEX_Jump <= Jump;
         IDEX_MemRead <= MemRead;
         IDEX_MemWrite <= MemWrite;
@@ -272,6 +276,7 @@ reg [31:0] EXMEM_MemWriteData;
 reg [4:0]  EXMEM_rd;
 reg        EXMEM_BranchEQ;
 reg        EXMEM_BranchNEQ;
+reg        EXMEM_BranchLt;
 reg        EXMEM_Jump;
 reg        EXMEM_MemRead;
 reg        EXMEM_MemWrite;
@@ -348,6 +353,7 @@ Control_Bypass_EX control_bypass (
        EXMEM_Zero <= 1'b0;
        EXMEM_BranchEQ <= 1'b0;
        EXMEM_BranchNEQ <= 1'b0;
+       EXMEM_BranchLt <= 1'b0;
        EXMEM_Jump <= 1'b0;
        EXMEM_MemRead <= 1'b0;
        EXMEM_MemWrite <= 1'b0;
@@ -365,6 +371,7 @@ Control_Bypass_EX control_bypass (
       EXMEM_Zero <= Zero;
       EXMEM_BranchEQ <= IDEX_BranchEQ;
       EXMEM_BranchNEQ <= IDEX_BranchNEQ;
+      EXMEM_BranchLt <= IDEX_BranchLt;
       EXMEM_Jump <= IDEX_Jump;
       EXMEM_MemRead <= IDEX_MemRead;
       EXMEM_MemWrite <= IDEX_MemWrite;
@@ -394,8 +401,10 @@ wire [31:0] MEMWB_wRegData;
 
 // Check for taken branch
 // Code goes here 
-assign PCSrc = ((EXMEM_Jump == 1'b1 || (EXMEM_Zero == 1'b1
-     && EXMEM_BranchEQ == 1'b1) || (EXMEM_BranchNEQ == 1'b1 && EXMEM_Zero == 1'b0))) ? 1'b1 : 1'b0;
+assign PCSrc = (EXMEM_Jump
+            | (EXMEM_BranchEQ  &  EXMEM_Zero)
+            | (EXMEM_BranchNEQ & ~EXMEM_Zero)
+            | (EXMEM_BranchLt  & ~EXMEM_Zero));
 // Data Memory
 //
 // Assumption:

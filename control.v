@@ -9,10 +9,11 @@ module Control (
       output reg MemToReg,
       output reg BranchEQ,
       output reg BranchNEQ,
+      output reg BranchLt,
       output reg Jump,
       output reg ALUSrc,
-      output reg [3:0] ALUControl,  
-
+      output reg [3:0] ALUControl,
+      
       input [6:0] opcode, 
       input [2:0] funct3,    
       input [6:0] funct7
@@ -180,6 +181,7 @@ always @(*) begin
             MemToReg = 1'b0;
             BranchEQ = 1'b0;
             BranchNEQ = 1'b0;
+            BranchLt = 1'b0;
             Jump =1'b0;
             ALUSrc = 1'b0;
             ALUControl = `ALU_NOP;
