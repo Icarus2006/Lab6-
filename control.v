@@ -141,16 +141,25 @@ always @(*) begin
           MemWrite = 1'b0;
           MemToReg = 1'bx; //den me noiazei den grafw apotelesma
           if(funct3 == 3'b000)begin //beq
+            BranchLt = 1'b0;
             BranchEQ = 1'b1;
             BranchNEQ = 1'b0;
             Jump = 1'b0;
             ALUControl = `ALU_SUB;
           end
           else if(funct3 == 3'b001)begin //bne
+            BranchLt = 1'b0;
             BranchEQ = 1'b0;
             BranchNEQ = 1'b1;
             Jump = 1'b0;
             ALUControl = `ALU_SUB;
+          end
+          else if(funct3 == 3'b100)begin
+            BranchEQ = 1'b0;
+            BranchNEQ = 1'b0;
+            Jump = 1'b0;
+            BranchLt = 1'b1;
+            ALUControl = `ALU_SLT; 
           end
           end
          `UJ_format:begin //jal
