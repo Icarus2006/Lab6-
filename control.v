@@ -30,6 +30,7 @@ always @(*) begin
             MemWrite = 1'b0;
             BranchEQ = 1'b0;
             BranchNEQ = 1'b0;
+            BranchLt = 1'b0;
             MemToReg = 1'b0;
             Jump = 1'b0;
             if({funct7,funct3} == 10'b0000000_111)begin
@@ -80,6 +81,7 @@ always @(*) begin
             MemWrite = 1'b0;
             BranchEQ = 1'b0;
             BranchNEQ = 1'b0;
+            BranchLt = 1'b0;
             MemToReg = 1'b0;
             Jump = 1'b0;
 
@@ -108,6 +110,7 @@ always @(*) begin
             MemToReg = 1'b1;
             BranchEQ = 1'b0;
             BranchNEQ = 1'b0;
+            BranchLt = 1'b0;
             Jump = 1'b0;
             if(funct3 == 3'b010)begin
                 ALUControl = `ALU_ADD;
@@ -126,6 +129,7 @@ always @(*) begin
             MemToReg = 1'b0;
             BranchEQ = 1'b0;
             BranchNEQ = 1'b0;
+            BranchLt = 1'b0;
             Jump =1'b0;
             if(funct3 == 3'b010)begin
                 ALUControl = `ALU_ADD;
@@ -162,6 +166,13 @@ always @(*) begin
             BranchLt = 1'b1;
             ALUControl = `ALU_SLT; 
           end
+          else begin
+            BranchEQ = 1'b0;
+            BranchNEQ = 1'b0;
+            Jump = 1'b0;
+            BranchLt =1'b0;
+            ALUControl = `ALU_NOP;
+          end
           end
          `UJ_format:begin //jal
           RegWrite = 1'b1;
@@ -171,6 +182,7 @@ always @(*) begin
           MemToReg = 1'b0;
           BranchEQ = 1'b0;
           BranchNEQ = 1'b0;
+          BranchLt = 1'b0;
           Jump = 1'b1;
           ALUControl = `ALU_NOP;       
           end

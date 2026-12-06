@@ -124,6 +124,7 @@ wire MemWrite;
 wire MemToReg;
 wire BranchEQ;
 wire BranchNEQ;
+wire BranchLt;
 wire Jump;
 wire ALUSrc;
 wire [3:0] ALUControl;
